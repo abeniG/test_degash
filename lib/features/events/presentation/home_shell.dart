@@ -90,6 +90,7 @@ class _ExplorePageState extends ConsumerState<_ExplorePage> {
   String _query = '';
   String _category = 'All';
   String _sort = 'Soonest';
+  String _dateRange = 'Any date';
   double _maxPrice = 5000;
   @override
   Widget build(BuildContext context) {
@@ -113,6 +114,16 @@ class _ExplorePageState extends ConsumerState<_ExplorePage> {
           DropdownMenuItem(value: 'Soonest', child: Text('Soonest')), DropdownMenuItem(value: 'Price: low to high', child: Text('Price: low to high')), DropdownMenuItem(value: 'Price: high to low', child: Text('Price: high to low')),
         ], onChanged: (value) => setState(() => _sort = value ?? 'Soonest')),
       ]),
+      Row(children: [
+        const Text('Date', style: TextStyle(color: AppTheme.muted)),
+        const SizedBox(width: 12),
+        DropdownButton<String>(value: _dateRange, underline: const SizedBox.shrink(), items: const [
+          DropdownMenuItem(value: 'Any date', child: Text('Any date')),
+          DropdownMenuItem(value: 'Next 7 days', child: Text('Next 7 days')),
+          DropdownMenuItem(value: 'This month', child: Text('This month')),
+          DropdownMenuItem(value: 'Past events', child: Text('Past events')),
+        ], onChanged: (value) => setState(() => _dateRange = value ?? 'Any date')),
+      ]),
       const SizedBox(height: 8),
       Expanded(child: events.when(
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -120,7 +131,14 @@ class _ExplorePageState extends ConsumerState<_ExplorePage> {
         data: (items) {
           final filtered = items.where((event) {
             final matches = event.title.toLowerCase().contains(_query) || event.city.toLowerCase().contains(_query) || event.venue.toLowerCase().contains(_query) || event.category.toLowerCase().contains(_query);
-            return matches && (_category == 'All' || event.category == _category) && event.price <= _maxPrice;
+            final now = DateTime.now();
+            final matchesDate = switch (_dateRange) {
+              'Next 7 days' => event.startsAt.isAfter(now) && event.startsAt.isBefore(now.add(const Duration(days: 7))),
+              'This month' => event.startsAt.year == now.year && event.startsAt.month == now.month,
+              'Past events' => event.startsAt.isBefore(now),
+              _ => true,
+            };
+            return matches && matchesDate && (_category == 'All' || event.category == _category) && event.price <= _maxPrice;
           }).toList();
           if (_sort == 'Price: low to high') filtered.sort((a, b) => a.price.compareTo(b.price));
           if (_sort == 'Price: high to low') filtered.sort((a, b) => b.price.compareTo(a.price));
