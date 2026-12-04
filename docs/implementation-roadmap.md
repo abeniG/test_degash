@@ -1,26 +1,22 @@
-# Degash implementation roadmap
+# Degash local-first implementation
 
-## Foundation — committed
-- Flutter package metadata and analyzer configuration
-- Material 3 light/dark themes
-- Feature-first event domain and repository boundary
-- Demo discovery, search/category filtering, event detail, and local demo booking flow
-- My Tickets and profile starter screens
-- Initial widget test and GitHub Actions CI workflow
+## Implemented
+- Flutter / Riverpod application foundation
+- Material 3 light and dark themes
+- SQLite schema for users, events, bookings, and preferences
+- Seeded Addis Ababa sample events
+- Local registration and login with bcrypt password hashing
+- Secure-storage session identifier and session restoration
+- Persistent local bookings and QR reference screen
+- Event discovery, text/category/price filters, and sorting
+- Profile editing, local password change, notification preference, privacy information, and logout
+- GitHub Actions workflow for Flutter analysis and tests
 
-## Next implementation phases
-1. Obtain and document backend API contracts, authentication/session rules, and environment configuration.
-2. Implement registration, login, OTP, password reset, secure token storage, and logout.
-3. Replace demo event data with remote API data sources and repository implementations.
-4. Add server-backed event search, date/location/price filters, and pagination.
-5. Implement booking lifecycle and payment gateway using the provider's documented contract.
-6. Add issued ticket retrieval and QR rendering only for server-issued ticket payloads.
-7. Complete profile editing, notification preferences, privacy, and support.
-8. Add integration tests, accessibility checks, performance review, and release configuration.
+## Local-only limitations
+- No cloud sync, cross-device accounts, server password recovery, email verification, SMS OTP, push notification delivery, real payments, inventory locking, or venue QR validation.
+- Demo ticket QR values are local booking references only, not admission credentials.
+- Event image URLs need internet; fallback artwork is shown if images cannot load.
+- Clearing app data or uninstalling can remove local accounts and bookings.
 
-## Acceptance and safety
-- Never mark a demo booking as paid or confirmed.
-- Never fabricate API endpoints, payment outcomes, ticket IDs, or QR payloads.
-- Keep credentials out of source control.
-- Run flutter analyze and flutter test after each implementation phase.
-- CI currently runs analyze and tests on pushes and pull requests to main.
+## Validation
+Run flutter pub get, flutter analyze, and flutter test using Flutter stable and Dart 3.6 or newer.
